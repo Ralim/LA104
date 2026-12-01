@@ -32,6 +32,7 @@
 
 #define   MENU_NUM            7 /* Total number of menus on top bar*/
 #define   ITEM_NUM            4
+#define   IN_TYPE_NUM         8
 #define   SUB_NUM             8
 #define   PARAM_NUM           70
 
@@ -59,7 +60,7 @@ enum
     TRITYPE = 20,  TRICOND, TRIMASK, TRIWIDTH, THRESHOLD,
     SOURCE1 = 30,  SOURCE2, SOURCE3,
     OUTTYPE = 40,
-    SAVEBMP = 50,  SAVECSV, SAVESVG, SAVEBUF,   SAVEDAT, LOADDAT,  LOADBUF,
+    SAVEBMP = 50,  SAVECSV, SAVEVCD, SAVEBUF,   SAVEDAT, LOADDAT,  LOADBUF,
     SAVEPAM = 60,  RSTPAM,  VOLUME,  BKLIGHT,   STANDBY, POWEROFF,
 };
 enum
@@ -82,7 +83,7 @@ enum
     TRI_DfLE,  TRI_DtLE,  TRI_DfGT,  TRI_DtGT, };
 enum
 {
-    IN_USER, IN_SPI, IN_I2C, IN_UART,
+    IN_USER, IN_SPI, IN_I2C, IN_UART, IN_USB, IN_CAN, IN_DMX, IN_SWD,
 };
 enum
 {
@@ -99,6 +100,22 @@ enum
 };
 enum
 {
+    IN_USB_SPEED, IN_USB_FORMAT
+};
+enum
+{
+    IN_CAN_RATE, IN_CAN_FORMAT, IN_CAN_INVERT
+};
+enum
+{
+    IN_DMX_FORMAT
+};
+enum
+{
+    IN_SWD_FORMAT
+};
+enum
+{
     OUT_PWM, OUT_SPI, OUT_I2C, OUT_UART,
 };
 enum
@@ -107,7 +124,7 @@ enum
 };
 enum
 {
-    BMP, CSV,
+    BMP, CSV, VCD,
 };
 enum
 {
@@ -116,7 +133,7 @@ enum
 
 
 extern uc8 gItemMaxNum[], TimeUnitStr[][6], gInputSubParamBackup[][SUB_NUM], gItemIndexNumBackup[];
-extern uc8 gInSubMaxNum[][ITEM_NUM], gInputSubParamMax[][SUB_NUM], gInputSubParamMin[][SUB_NUM], Run_ICO[];
+extern uc8 gInSubMaxNum[][IN_TYPE_NUM], gInputSubParamMax[][SUB_NUM], gInputSubParamMin[][SUB_NUM], Run_ICO[];
 extern u8  gItemIndexNum[];
 extern u8  gInputSubParam[][SUB_NUM];
 extern u8  gTriCond_X, gTriMask_X,gBatFlag;
@@ -126,9 +143,9 @@ extern uc16 gItemParamStep[], gItemParamBackup[];
 extern u16  gItemParam[];
 extern u16  gT0Posi, gT1Posi, gT2Posi, gZCPosi, gXPosi;
 extern uc32 gTB_Scale[];
-extern u8  gOutSubParam[][SUB_NUM],gInSubIndexNum[][ITEM_NUM],gOutSubIndexNum[][ITEM_NUM];
-extern uc8 gInSubIndexNumBackup[][ITEM_NUM],gOutSubIndexNumBackup[][ITEM_NUM];
-extern uc8 gOutSubParamMax[][SUB_NUM],gInSubMaxNum[][ITEM_NUM],gOutSubMaxNum[][ITEM_NUM];
+extern u8  gOutSubParam[][SUB_NUM],gInSubIndexNum[][IN_TYPE_NUM],gOutSubIndexNum[][ITEM_NUM];
+extern uc8 gInSubIndexNumBackup[][IN_TYPE_NUM],gOutSubIndexNumBackup[][ITEM_NUM];
+extern uc8 gOutSubParamMax[][SUB_NUM],gInSubMaxNum[][IN_TYPE_NUM],gOutSubMaxNum[][ITEM_NUM];
 extern uc8 gOutSubParamBackup[][SUB_NUM],gOutSubParamMin[][SUB_NUM];
 
 void BackupPreCursorPosition(u8 IndexCur);

@@ -85,6 +85,10 @@ void DefaultTir(u8 Type)
     gItemParam[TRIMASK] |= (0x0E << 8);   //只使能第1通道
     break;
   case IN_UART:
+  case IN_USB:
+  case IN_CAN:
+  case IN_DMX:
+  case IN_SWD:
     gItemParam[TRICOND] &= 0xFF;
     gItemParam[TRIMASK] &= 0xFF;
     gItemParam[TRICOND] |= (0x00 << 8);

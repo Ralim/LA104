@@ -20,6 +20,15 @@ void UART_AnalyzeFrame(void);
 void Show_UART_AnalyzeData(void);
 void Show_SPI_AnalyzeData(void);
 void Show_I2C_AnalyzeData(void);
+void DMX_AnalyzeFrame(void);
+void Show_DMX_AnalyzeData(void);
+void SWD_AnalyzeFrame(void);
+void Show_SWD_AnalyzeData(void);
+void CAN_AnalyzeFrame(void);
+void Show_CAN_AnalyzeData(void);
+void USB_AnalyzeFrame(void);
+void Show_USB_AnalyzeData(void);
+void ClearFrameMarks(void);
 void AnalyzeFrame(u8 Type);
 void Show_AnalyzeData(u8 Type);
 

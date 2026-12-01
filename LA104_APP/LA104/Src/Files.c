@@ -259,7 +259,7 @@ u8 Save_Csv(s16 FileNo)
             k = 0;
         }
 
-        for(ch = 0; ch < 3; ch++)
+        for(ch = 0; ch < 4; ch++)
         {        
             memset(Num, 0, 12);                                              // CH1状态
             Char2Hex(Num, (CH_Status >> ch) & 0x01);
@@ -311,6 +311,121 @@ u8 Save_Csv(s16 FileNo)
     }
     if(CloseFile(DiskBuf, l * length, pCluster, pDirAddr) != OK) return DISK_RW_ERR;
     if(gItemParam[SAVECSV] < 99) gItemParam[SAVECSV]++;
+    USB_Connect(ENABLE);
+    return OK;
+}
+
+/*******************************************************************************
+ * Save_Vcd: write the capture buffer as a VCD file (10 ns timescale)
+ * Param : FileNo file number     Return: 0x00 = OK
+*******************************************************************************/
+static u16  gVk, gVl;
+static u16 *gVcl;
+
+static u8 VcdPut(u8 c)
+{
+    DiskBuf[gVk++] = c;
+    if(gVk >= 4096)
+    {
+        if(ProgFileSec(DiskBuf, gVcl) != OK) return 1;
+        PrintClk(SAVE_ICO_X0, SAVE_ICO_Y0, (gVl++ >> 1) & 3);
+        gVk = 0;
+    }
+    return 0;
+}
+
+static u8 VcdStr(const char *s)
+{
+    while(*s)
+    {
+        if(VcdPut((u8)*s++)) return 1;
+    }
+    return 0;
+}
+
+static u8 VcdNum(u32 n)
+{
+    u8 t[10], i = 0;
+
+    do
+    {
+        t[i++] = '0' + n % 10;
+        n /= 10;
+    } while(n);
+    while(i)
+    {
+        if(VcdPut(t[--i])) return 1;
+    }
+    return 0;
+}
+
+u8 Save_Vcd(u16 FileNo)
+{
+    u8  pFileName[12] = "DATA    VCD";
+    u16 pCluster[3];
+    u32 pDirAddr[1];
+    u32 i, TransTime = 0;
+    u8  Cur, Last = 0, ch, Err = 0;
+    u8  Id[4] = { 'a', 'b', 'c', 'd' };
+
+    USB_Connect(DISABLE);
+    Make_Filename(FileNo, pFileName);
+    if(OpenFileWr(DiskBuf, pFileName, pCluster, pDirAddr) != OK) return DISK_RW_ERR;
+
+    gVk = 0;
+    gVl = 0;
+    gVcl = pCluster;
+
+    Err |= VcdStr("$timescale 10 ns $end\r\n$scope module la104 $end\r\n");
+    for(ch = 0; ch < 4; ch++)
+    {
+        Err |= VcdStr("$var wire 1 ");
+        Err |= VcdPut(Id[ch]);
+        Err |= VcdStr(" CH");
+        Err |= VcdPut('1' + ch);
+        Err |= VcdStr(" $end\r\n");
+    }
+    Err |= VcdStr("$upscope $end\r\n$enddefinitions $end\r\n#0\r\n$dumpvars\r\n");
+
+    Last = TransStatusData(TRI_START_NUM);
+    for(ch = 0; ch < 4; ch++)
+    {
+        Err |= VcdPut('0' + ((Last >> ch) & 1));
+        Err |= VcdPut(Id[ch]);
+        Err |= VcdStr("\r\n");
+    }
+    Err |= VcdStr("$end\r\n");
+
+    for(i = TRI_START_NUM + 1; (i < RECORD_DEPTH) && !Err; i++)
+    {
+        TransTime += TransformTime(i);
+        Cur = TransStatusData(i);
+        if(Cur == Last) continue;
+        Err |= VcdPut('#');
+        Err |= VcdNum(TransTime);
+        Err |= VcdStr("\r\n");
+        for(ch = 0; ch < 4; ch++)
+        {
+            if(((Cur ^ Last) >> ch) & 1)
+            {
+                Err |= VcdPut('0' + ((Cur >> ch) & 1));
+                Err |= VcdPut(Id[ch]);
+                Err |= VcdStr("\r\n");
+            }
+        }
+        Last = Cur;
+    }
+    if(Err) return FILE_RW_ERR;
+
+    if(gVk != 0)
+    {
+        memset(&DiskBuf[gVk], 0x20, 4096 - gVk);
+        gVk = 0;
+        if(ProgFileSec(DiskBuf, pCluster) != OK) return FILE_RW_ERR;
+        PrintClk(SAVE_ICO_X0, SAVE_ICO_Y0, (gVl++ >> 1) & 3);
+    }
+    if(CloseFile(DiskBuf, (u32)gVl * 4096, pCluster, pDirAddr) != OK) return DISK_RW_ERR;
+    if(gItemParam[SAVEVCD] < 99) gItemParam[SAVEVCD]++;
     USB_Connect(ENABLE);
     return OK;
 }
@@ -370,9 +485,9 @@ u16 Load_File_Num(u8 Tpye)
             Make_Filename(FileNo, pFileName);
         }
         break;
-    case SAVESVG:
+    case SAVEVCD:
         memset(DiskBuf, 0, 4096);
-        memcpy(pFileName, "DATA    SVG", 12);
+        memcpy(pFileName, "DATA    VCD", 12);
         Make_Filename(FileNo, pFileName);
         while(OpenFileRd(DiskBuf, pFileName, pCluster, pDirAddr) == OK)
         {
@@ -393,6 +508,7 @@ void File_Num(void)
 {
     gItemParam[SAVEBMP] =  Load_File_Num(SAVEBMP);
     gItemParam[SAVECSV] =  Load_File_Num(SAVECSV);
+    gItemParam[SAVEVCD] =  Load_File_Num(SAVEVCD);
 }
 /*******************************************************************************
  * FunctionName : PrintClk
@@ -476,15 +592,18 @@ u8 SaveParameter(void)
         *ptr++ = '1';
         *ptr++ = '0';
         *ptr++ = '4';
-        *ptr++ = 0x0100;                                           // 版本号：V1.00
+        *ptr++ = 0x0101;                                           // 版本号：V1.00
         *ptr++ = Menu.index;                                       // 当前菜单选项
         for(i = 0; i < MENU_NUM; i++) *ptr++ = gItemIndexNum[i];             // 当前项目选项
-        for(i = 0; i < ITEM_NUM; i++) *ptr++ = gInSubIndexNum[IN_TYPE][i];   // 当前In子项目选项
+        for(i = 0; i < IN_TYPE_NUM; i++) *ptr++ = gInSubIndexNum[IN_TYPE][i];   // 当前In子项目选项
         for(i = 0; i < ITEM_NUM; i++) *ptr++ = gOutSubIndexNum[OUT_TYPE][i]; // 当前Out子项目选项
         for(i = 0; i < PARAM_NUM; i++) *ptr++ = gItemParam[i];               // 全部项目参数
-        for(i = 0; i < ITEM_NUM; i++)
+        for(i = 0; i < IN_TYPE_NUM; i++)
         {
             for(k = 0; k < SUB_NUM; k++) *ptr++ = gInputSubParam[i][k];      // input子项目参数
+        }
+        for(i = 0; i < ITEM_NUM; i++)
+        {
             for(k = 0; k < SUB_NUM; k++) *ptr++ = gOutSubParam[i][k];        // input子项目参数
         }
         *ptr++ = 0xaa55;
@@ -518,15 +637,18 @@ u8 ReadParameter(void)
     if(*ptr++ != '1') return 0;
     if(*ptr++ != '0') return 0;
     if(*ptr++ != '4') return 0;
-    if(*ptr++ != 0x0100) return 0;
+    if(*ptr++ != 0x0101) return 0;
     Menu.index = *ptr++;
     for(i = 0; i < MENU_NUM; i++) gItemIndexNum[i] = *ptr++;             // 当前项目选项
-    for(i = 0; i < ITEM_NUM; i++) gInSubIndexNum[IN_TYPE][i] = *ptr++;   // 当前子项目选项
+    for(i = 0; i < IN_TYPE_NUM; i++) gInSubIndexNum[IN_TYPE][i] = *ptr++;   // 当前子项目选项
     for(i = 0; i < ITEM_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = *ptr++; // 当前子项目选项
     for(i = 0; i < PARAM_NUM; i++) gItemParam[i] = *ptr++;               // 全部项目参数
-    for(i = 0; i < ITEM_NUM; i++)
+    for(i = 0; i < IN_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gInputSubParam[i][j] = *ptr++;      // input子项目参数
+    }
+    for(i = 0; i < ITEM_NUM; i++)
+    {
         for(j = 0; j < SUB_NUM; j++) gOutSubParam[i][j] = *ptr++;        // output子项目参数
     }
 
@@ -546,12 +668,15 @@ u8 RestoreParameter(void)
     Menu.index = 0;
     Item.index = 0;
     for(i = 0; i < MENU_NUM; i++) gItemIndexNum[i] = gItemIndexNumBackup[i]; // 当前项目选项
-    for(i = 0; i < ITEM_NUM; i++) gInSubIndexNum[IN_TYPE][i] = gInSubIndexNumBackup[IN_TYPE][i];     // 当前子项目选项
+    for(i = 0; i < IN_TYPE_NUM; i++) gInSubIndexNum[IN_TYPE][i] = gInSubIndexNumBackup[IN_TYPE][i];     // 当前子项目选项
     for(i = 0; i < ITEM_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = gOutSubIndexNumBackup[OUT_TYPE][i]; // 当前子项目选项
     for(i = 0; i < PARAM_NUM; i++) gItemParam[i] = gItemParamBackup[i];      // 全部项目参数
-    for(i = 0; i < ITEM_NUM; i++)
+    for(i = 0; i < IN_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gInputSubParam[i][j] = gInputSubParamBackup[i][j];
+    }
+    for(i = 0; i < ITEM_NUM; i++)
+    {
         for(j = 0; j < SUB_NUM; j++) gOutSubParam[i][j] = gOutSubParamBackup[i][j];
     }
 

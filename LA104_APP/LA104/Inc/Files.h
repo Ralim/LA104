@@ -14,6 +14,7 @@
 u8  Save_Bmp(u16 FileNum);
 u8  Save_Buf(u16 FileNo);
 u8  Save_Csv(s16 FileNo);
+u8  Save_Vcd(u16 FileNo);
 u8  ReadParameter(void);
 u8  SaveParameter(void);
 u8  RestoreParameter(void);

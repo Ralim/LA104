@@ -39,7 +39,10 @@ uc8  DateFormatStr[][7] = { "ASCII ", " DEC  ", " HEX  ", " BIN  ", };
 uc8  StopBitsStr[][7] = { "  0.0 ", "  1.0 ", "  1.5 ", "  2.0 " };
 uc8  ParityTypeStr[][7] = { " None ", "  Odd ", " Even " };
 uc8  BaudRateStr[][7] = { " 4800 ", " 9600 ", " 14400", " 19200", " 38400", " 56000",
-    " 57600", "115200", };
+    " 57600", "115200", "230400", "250000", "460800", "921600", };
+uc8  CanRateStr[][7] = { " 1000K", " 800K ", " 500K ", " 250K ", " 125K ", " 100K ",
+    "  50K ", "  20K ", };
+uc8  UsbSpeedStr[][7] = { " Low  ", " Full ", };
 uc8  SourceStr[][7] = { " CH_1 ", " CH_2 ", " CH_3 ", " CH_4 ", };
 
 uc8  Freq_Str[][7] = { " 10Hz ", " 20Hz ", " 50Hz ", " 100Hz",
@@ -141,6 +144,19 @@ uc8  UART_SetStr[][16] = {
     "Data Format:   ",
 };
 
+uc8  USB_SetStr[][16] = {
+    "Speed:         ", "Data Format:   ",
+};
+uc8  CAN_SetStr[][16] = {
+    "Bit Rate:      ", "Data Format:   ", "Invert Signal: ",
+};
+uc8  DMX_SetStr[][16] = {
+    "Data Format:   ",
+};
+uc8  SWD_SetStr[][16] = {
+    "Data Format:   ",
+};
+
 uc8  TimeSetStr[][13] = {
     "TimeBase: ", "T1.Pos  : ", "T2.Pos  : ", "X .Pos  : ", "T0.Pos  : ", "ZC.Pos :  ",
 };
@@ -159,7 +175,7 @@ uc8  PWM_SetStr[][16] = {
 };
 
 uc8  FileSysStr[][13] = {
-    "SaveBmp:  ", "SaveCsv:  ", "SaveSvg:  ", "SaveBuf:  ",
+    "SaveBmp:  ", "SaveCsv:  ", "SaveVcd:  ", "SaveBuf:  ",
 };
 uc8  SettingStr[][13] = {
     "Save    : ", "Restore : ", "Volume  : ", "BKlight : ", "Standby : ", "PowerOff: ",
@@ -168,12 +184,12 @@ uc8  SettingStr[][13] = {
 //The number of items (sub menus / lines) in each menu -1 (max value)
 uc8 gItemMaxNum[MENU_NUM] = {
 //  实际总数为n+1
-    0, 5 - 2, 4, 1, 0, 1, 5,
+    0, 5 - 2, 4, 1, 0, 2, 5,
 };
 
 uc8 ItemNum[MENU_NUM] = {
 
-    2, 6 - 2, 5, 2, 5, 2, 6,
+    2, 6 - 2, 5, 2, 5, 3, 6,
 };
 
 /* Used for tracking the selected line (sub item) in each menu */
@@ -185,16 +201,16 @@ uc8 gItemIndexNumBackup[MENU_NUM] = {
     0, 0, 0, 0, 0, 0, 0,
 };
 
-uc8 gInSubMaxNum[][ITEM_NUM] = {
-    { 0, 5, 1, 6 },
+uc8 gInSubMaxNum[][IN_TYPE_NUM] = {
+    { 0, 5, 1, 6, 1, 2, 0, 0 },
 };
 
-u8 gInSubIndexNum[][ITEM_NUM] = {
-    { 0, 0, 0, 0 },
+u8 gInSubIndexNum[][IN_TYPE_NUM] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-uc8 gInSubIndexNumBackup[][ITEM_NUM] = {
-    { 0, 0, 0, 0 },
+uc8 gInSubIndexNumBackup[][IN_TYPE_NUM] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gOutSubMaxNum[][ITEM_NUM] = {
@@ -216,6 +232,10 @@ u8 gInputSubParam[][SUB_NUM] = {
     { 0, 1, 1, 0, 8, 0, 0, 0 },
     { 0, 2, 0, 0, 0, 0, 0, 0 },
     { 7, 8, 1, 0, 0, 0, 0, 0 },
+    { 1, 2, 0, 0, 0, 0, 0, 0 },
+    { 2, 2, 0, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gInputSubParamBackup[][SUB_NUM] = {
@@ -223,13 +243,21 @@ uc8 gInputSubParamBackup[][SUB_NUM] = {
     { 0, 1, 1, 0, 8, 0, 0, 0 },
     { 0, 2, 0, 0, 0, 0, 0, 0 },
     { 7, 8, 1, 0, 0, 0, 0, 0 },
+    { 1, 2, 0, 0, 0, 0, 0, 0 },
+    { 2, 2, 0, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gInputSubParamMax[][SUB_NUM] = {
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 1, 1, 1, 8, 2, 0, 0 },
     { 1, 2, 1, 1, 1, 1, 1, 1 },
-    { 7, 8, 1, 0, 1, 0, 2, 1 },
+    { 11, 8, 1, 0, 1, 0, 2, 1 },
+    { 1, 2, 0, 0, 0, 0, 0, 0 },
+    { 7, 2, 1, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
+    { 2, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gInputSubParamMin[][SUB_NUM] = {
@@ -237,6 +265,10 @@ uc8 gInputSubParamMin[][SUB_NUM] = {
     { 0, 0, 0, 0, 8, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 8, 1, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 1, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 u8 gOutSubParam[][SUB_NUM] = {
@@ -288,7 +320,7 @@ uc16  gItemParamBackup[PARAM_NUM] = {
 };
 
 uc16 gItemParamMax[] = {
-    3,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+    7,  0,  0,  0,  0,  0,  0,  0,  0,  0,
     19, 275, 275, 0, 0,  0,  0,  0,  0,  0,
     7,  4,  4,  55, 30, 0,  0,  0,  0,  0,
     3,  3,  0,  0,  0,  0,  0,  0,  0,  0,
@@ -922,7 +954,7 @@ void ShowPopWindow(u16 x0, u16 y0, u16 Width, u16 Height, u16 WinCol, u16 BlkCol
         memcpy(&Str[LEN * 1], TempStr, 4);
 
 
-        sprintf((char *)TempStr, "%3d", gItemParam[SAVESVG]);
+        sprintf((char *)TempStr, "%3d", gItemParam[SAVEVCD]);
         strcat((char *)TempStr, " ");
         memcpy(&Str[LEN * 2], TempStr, 4);
 
@@ -934,6 +966,7 @@ void ShowPopWindow(u16 x0, u16 y0, u16 Width, u16 Height, u16 WinCol, u16 BlkCol
 
         Disp_Str6x8(x0 + 6 * 17 + 2, y0 + 4 + 14 * 0, CYN_, DAR, SYMB, BOLD, "ok");
         Disp_Str6x8(x0 + 6 * 17 + 2, y0 + 4 + 14 * 1, CYN_, DAR, SYMB, BOLD, "ok");
+        Disp_Str6x8(x0 + 6 * 17 + 2, y0 + 4 + 14 * 2, CYN_, DAR, SYMB, BOLD, "ok");
 
         ShowPopStr(x0, y0, gItemMaxNum[Menu.index], gItemIndexNum[Menu.index], CharPtr, Str, 11, 4);
         break;
@@ -1030,6 +1063,33 @@ void ShowSubItem(u8 NowMenu, u8 NowItme)
                 memcpy(&param_str[LEN * 4], (gInputSubParam[IN_UART][4] ? "  MSB " : "  LSB "), UART_PARAM_STR_LEN);
                 memcpy(&param_str[LEN * 5], (gInputSubParam[IN_UART][5] ? "  Yes " : "  No  "), UART_PARAM_STR_LEN);
                 memcpy(&param_str[LEN * 6], &DateFormatStr[gInputSubParam[IN_UART][6]], UART_PARAM_STR_LEN);
+
+                ShowSubPop(60, 195, 6 * 25, 6 + 14 * (INPUT_SUB_MAX_NUM + 1), YEL, DAR, char_str, param_str, UART_PARAM_STR_LEN);
+                break;
+            case IN_USB:
+                char_str = (u8 *)USB_SetStr;
+                memcpy(&param_str[LEN * 0], &UsbSpeedStr[gInputSubParam[IN_USB][IN_USB_SPEED]], UART_PARAM_STR_LEN);
+                memcpy(&param_str[LEN * 1], &DateFormatStr[gInputSubParam[IN_USB][IN_USB_FORMAT]], UART_PARAM_STR_LEN);
+
+                ShowSubPop(60, 195, 6 * 25, 6 + 14 * (INPUT_SUB_MAX_NUM + 1), YEL, DAR, char_str, param_str, UART_PARAM_STR_LEN);
+                break;
+            case IN_CAN:
+                char_str = (u8 *)CAN_SetStr;
+                memcpy(&param_str[LEN * 0], &CanRateStr[gInputSubParam[IN_CAN][IN_CAN_RATE]], UART_PARAM_STR_LEN);
+                memcpy(&param_str[LEN * 1], &DateFormatStr[gInputSubParam[IN_CAN][IN_CAN_FORMAT]], UART_PARAM_STR_LEN);
+                memcpy(&param_str[LEN * 2], (gInputSubParam[IN_CAN][IN_CAN_INVERT] ? "  Yes " : "  No  "), UART_PARAM_STR_LEN);
+
+                ShowSubPop(60, 195, 6 * 25, 6 + 14 * (INPUT_SUB_MAX_NUM + 1), YEL, DAR, char_str, param_str, UART_PARAM_STR_LEN);
+                break;
+            case IN_DMX:
+                char_str = (u8 *)DMX_SetStr;
+                memcpy(&param_str[LEN * 0], &DateFormatStr[gInputSubParam[IN_DMX][IN_DMX_FORMAT]], UART_PARAM_STR_LEN);
+
+                ShowSubPop(60, 195, 6 * 25, 6 + 14 * (INPUT_SUB_MAX_NUM + 1), YEL, DAR, char_str, param_str, UART_PARAM_STR_LEN);
+                break;
+            case IN_SWD:
+                char_str = (u8 *)SWD_SetStr;
+                memcpy(&param_str[LEN * 0], &DateFormatStr[gInputSubParam[IN_SWD][IN_SWD_FORMAT]], UART_PARAM_STR_LEN);
 
                 ShowSubPop(60, 195, 6 * 25, 6 + 14 * (INPUT_SUB_MAX_NUM + 1), YEL, DAR, char_str, param_str, UART_PARAM_STR_LEN);
                 break;
