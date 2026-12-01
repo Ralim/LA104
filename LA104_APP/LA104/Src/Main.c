@@ -167,6 +167,11 @@ void main(void)
                 Clear_File_ICO(SAVE_ICO_X0, SAVE_ICO_Y0);
                 File_ST = Save_Csv(gItemParam[SAVECSV]);
               }
+              else if(gItemIndexNum[FILE_CTRL] == VCD)
+              {
+                Clear_File_ICO(SAVE_ICO_X0, SAVE_ICO_Y0);
+                File_ST = Save_Vcd(gItemParam[SAVEVCD]);
+              }
               DispFileInfo(File_ST);
               gBatFlag = 1;
               ShowBattery();
