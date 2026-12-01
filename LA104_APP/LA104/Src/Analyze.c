@@ -1345,8 +1345,14 @@ static u16 CanCrc(u16 crc, u8 b)
 
 static void CanEmit(u16 s1)
 {
-    u8 *r = FrAdd(cx.s0, s1);
+    u8 *r;
 
+    if((cx.s0 == TRI_START_NUM) && !(cx.fl & CAN_CRCOK))    // partial frame at capture start
+    {
+        cx.st = 0;
+        return;
+    }
+    r = FrAdd(cx.s0, s1);
     if(r != 0)
     {
         r[0] = cx.fl | (cx.ext ? CAN_EXT : 0) | (cx.rtr ? CAN_RTR : 0);
