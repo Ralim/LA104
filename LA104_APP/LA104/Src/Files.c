@@ -592,17 +592,17 @@ u8 SaveParameter(void)
         *ptr++ = '1';
         *ptr++ = '0';
         *ptr++ = '4';
-        *ptr++ = 0x0101;                                           // 版本号：V1.00
+        *ptr++ = 0x0102;                                           // 版本号：V1.00
         *ptr++ = Menu.index;                                       // 当前菜单选项
         for(i = 0; i < MENU_NUM; i++) *ptr++ = gItemIndexNum[i];             // 当前项目选项
         for(i = 0; i < IN_TYPE_NUM; i++) *ptr++ = gInSubIndexNum[IN_TYPE][i];   // 当前In子项目选项
-        for(i = 0; i < ITEM_NUM; i++) *ptr++ = gOutSubIndexNum[OUT_TYPE][i]; // 当前Out子项目选项
+        for(i = 0; i < OUT_TYPE_NUM; i++) *ptr++ = gOutSubIndexNum[OUT_TYPE][i]; // 当前Out子项目选项
         for(i = 0; i < PARAM_NUM; i++) *ptr++ = gItemParam[i];               // 全部项目参数
         for(i = 0; i < IN_TYPE_NUM; i++)
         {
             for(k = 0; k < SUB_NUM; k++) *ptr++ = gInputSubParam[i][k];      // input子项目参数
         }
-        for(i = 0; i < ITEM_NUM; i++)
+        for(i = 0; i < OUT_TYPE_NUM; i++)
         {
             for(k = 0; k < SUB_NUM; k++) *ptr++ = gOutSubParam[i][k];        // input子项目参数
         }
@@ -637,17 +637,17 @@ u8 ReadParameter(void)
     if(*ptr++ != '1') return 0;
     if(*ptr++ != '0') return 0;
     if(*ptr++ != '4') return 0;
-    if(*ptr++ != 0x0101) return 0;
+    if(*ptr++ != 0x0102) return 0;
     Menu.index = *ptr++;
     for(i = 0; i < MENU_NUM; i++) gItemIndexNum[i] = *ptr++;             // 当前项目选项
     for(i = 0; i < IN_TYPE_NUM; i++) gInSubIndexNum[IN_TYPE][i] = *ptr++;   // 当前子项目选项
-    for(i = 0; i < ITEM_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = *ptr++; // 当前子项目选项
+    for(i = 0; i < OUT_TYPE_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = *ptr++; // 当前子项目选项
     for(i = 0; i < PARAM_NUM; i++) gItemParam[i] = *ptr++;               // 全部项目参数
     for(i = 0; i < IN_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gInputSubParam[i][j] = *ptr++;      // input子项目参数
     }
-    for(i = 0; i < ITEM_NUM; i++)
+    for(i = 0; i < OUT_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gOutSubParam[i][j] = *ptr++;        // output子项目参数
     }
@@ -669,13 +669,13 @@ u8 RestoreParameter(void)
     Item.index = 0;
     for(i = 0; i < MENU_NUM; i++) gItemIndexNum[i] = gItemIndexNumBackup[i]; // 当前项目选项
     for(i = 0; i < IN_TYPE_NUM; i++) gInSubIndexNum[IN_TYPE][i] = gInSubIndexNumBackup[IN_TYPE][i];     // 当前子项目选项
-    for(i = 0; i < ITEM_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = gOutSubIndexNumBackup[OUT_TYPE][i]; // 当前子项目选项
+    for(i = 0; i < OUT_TYPE_NUM; i++) gOutSubIndexNum[OUT_TYPE][i] = gOutSubIndexNumBackup[OUT_TYPE][i]; // 当前子项目选项
     for(i = 0; i < PARAM_NUM; i++) gItemParam[i] = gItemParamBackup[i];      // 全部项目参数
     for(i = 0; i < IN_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gInputSubParam[i][j] = gInputSubParamBackup[i][j];
     }
-    for(i = 0; i < ITEM_NUM; i++)
+    for(i = 0; i < OUT_TYPE_NUM; i++)
     {
         for(j = 0; j < SUB_NUM; j++) gOutSubParam[i][j] = gOutSubParamBackup[i][j];
     }

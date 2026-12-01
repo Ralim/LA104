@@ -5,6 +5,7 @@
 * History     :
 *******************************************************************************/
 #include "MyDefine.h"
+#include "PioGen.h"
 
 u16 ZC_Cnt = 0;
 u16 L_EmptyCnt = 0;
@@ -816,6 +817,51 @@ void ShutdownTest(void)
   }
   
 }
+
+#define PG_DEMCR     (*(volatile u32 *)0xE000EDFC)
+#define PG_DWT_CTRL  (*(volatile u32 *)0xE0001000)
+#define PG_CYCCNT    (*(volatile u32 *)0xE0001004)
+
+/*******************************************************************************
+* FunctionName : PgPlay
+* Description  : Drive P1 (PB10) and optionally P2 (PB11) from PgBuf, cyc CPU
+*                cycles per slot. Timed by the DWT cycle counter.
+*******************************************************************************/
+static void PgPlay(u16 cyc, u8 two)
+{
+  u32 tab[4], crh, mask, t, c;
+  u16 i;
+  volatile u8 w;
+
+  if(PgN == 0) return;
+  for(i = 0; i < 4; i++)
+  {
+    tab[i] = (i & 1) ? (1UL << 10) : (1UL << 26);
+    if(two) tab[i] |= (i & 2) ? (1UL << 11) : (1UL << 27);
+  }
+  PG_DEMCR |= (1UL << 24);                       // enable trace block
+  PG_DWT_CTRL |= 1;                              // enable cycle counter
+  c = PG_CYCCNT;
+  for(w = 0; w < 50; w++) { }
+  if(PG_CYCCNT == c) return;                     // counter not running
+
+  mask = (0xFUL << 8) | (two ? (0xFUL << 12) : 0);
+  crh = GPIOB->CRH;
+  __disable_irq();
+  GPIOB->BSRR = tab[PgBuf[0]];                   // first level before enabling outputs
+  GPIOB->CRH = (crh & ~mask) | (0x3UL << 8) | (two ? (0x3UL << 12) : 0);
+  t = PG_CYCCNT;
+  for(i = 0; i < PgN; i++)
+  {
+    GPIOB->BSRR = tab[PgBuf[i]];
+    t += cyc;
+    while((int)(PG_CYCCNT - t) < 0) { }
+  }
+  GPIOB->CRH = crh;
+  __enable_irq();
+  __Bios(EXT_INF, INIT);                         // pins back to floating input
+}
+
 /*******************************************************************************
 * FunctionName : PIO_SendData
 * Description  : 可编程IO口送数据
@@ -847,6 +893,28 @@ void PIO_SendData(u8 Type)
       __Bios(DELAYuS, 100);
       //          Delay_mS(1);
     }
+    break;
+    
+  case OUT_CAN:
+    memcpy(Buf, "LA104", 5);
+    PgCan(0x123, Buf, 5);                        // ID 0x123, 500 kbit/s, no ACK
+    PgPlay(PG_CYC_CAN, 0);
+    break;
+  case OUT_DMX:
+    Buf[0] = 0x00;                               // start code
+    Buf[1] = 0x01;
+    Buf[2] = 0x80;
+    Buf[3] = 0xFF;
+    PgDmx(Buf, 4);
+    PgPlay(PG_CYC_DMX, 0);
+    break;
+  case OUT_USB:
+    PgUsb();                                     // low speed SOF, SETUP, DATA0, ACK
+    PgPlay(PG_CYC_USB, 1);
+    break;
+  case OUT_SWD:
+    PgSwd();                                     // resets, IDCODE read
+    PgPlay(PG_CYC_SWD, 1);
     break;
     
   default:
@@ -959,6 +1027,12 @@ void PIO_Init(u8 Type)
     break;
   case OUT_UART:
     __Bios(EXT_UART, INIT);
+    break;
+  case OUT_CAN:
+  case OUT_DMX:
+  case OUT_USB:
+  case OUT_SWD:
+    __Bios(EXT_INF, INIT);
     break;
   default:
     break;

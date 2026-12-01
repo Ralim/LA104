@@ -33,6 +33,7 @@
 #define   MENU_NUM            7 /* Total number of menus on top bar*/
 #define   ITEM_NUM            4
 #define   IN_TYPE_NUM         8
+#define   OUT_TYPE_NUM        8
 #define   SUB_NUM             8
 #define   PARAM_NUM           70
 
@@ -116,7 +117,7 @@ enum
 };
 enum
 {
-    OUT_PWM, OUT_SPI, OUT_I2C, OUT_UART,
+    OUT_PWM, OUT_SPI, OUT_I2C, OUT_UART, OUT_CAN, OUT_DMX, OUT_USB, OUT_SWD,
 };
 enum
 {
@@ -143,9 +144,9 @@ extern uc16 gItemParamStep[], gItemParamBackup[];
 extern u16  gItemParam[];
 extern u16  gT0Posi, gT1Posi, gT2Posi, gZCPosi, gXPosi;
 extern uc32 gTB_Scale[];
-extern u8  gOutSubParam[][SUB_NUM],gInSubIndexNum[][IN_TYPE_NUM],gOutSubIndexNum[][ITEM_NUM];
-extern uc8 gInSubIndexNumBackup[][IN_TYPE_NUM],gOutSubIndexNumBackup[][ITEM_NUM];
-extern uc8 gOutSubParamMax[][SUB_NUM],gInSubMaxNum[][IN_TYPE_NUM],gOutSubMaxNum[][ITEM_NUM];
+extern u8  gOutSubParam[][SUB_NUM],gInSubIndexNum[][IN_TYPE_NUM],gOutSubIndexNum[][OUT_TYPE_NUM];
+extern uc8 gInSubIndexNumBackup[][IN_TYPE_NUM],gOutSubIndexNumBackup[][OUT_TYPE_NUM];
+extern uc8 gOutSubParamMax[][SUB_NUM],gInSubMaxNum[][IN_TYPE_NUM],gOutSubMaxNum[][OUT_TYPE_NUM];
 extern uc8 gOutSubParamBackup[][SUB_NUM],gOutSubParamMin[][SUB_NUM];
 
 void BackupPreCursorPosition(u8 IndexCur);

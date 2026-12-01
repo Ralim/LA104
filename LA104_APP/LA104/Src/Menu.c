@@ -34,7 +34,7 @@ uc8  Switch_Str[][7] = { "  OFF ", "  ON  " };
 
 uc8  InputTypeStr[][5] = { "User", "SPI ", "I2C ", "UART", "USB ", "CAN ", "DMX ", "SWD " };
 uc8  TimeStr[][3] = { "TB", "T1", "T2", " X", "T0", "ZC" };
-uc8  OutputTypeStr[][5] = { " PWM", " SPI", " I2C", "UART", };
+uc8  OutputTypeStr[][5] = { " PWM", " SPI", " I2C", "UART", " CAN", " DMX", " USB", " SWD", };
 uc8  DateFormatStr[][7] = { "ASCII ", " DEC  ", " HEX  ", " BIN  ", };
 uc8  StopBitsStr[][7] = { "  0.0 ", "  1.0 ", "  1.5 ", "  2.0 " };
 uc8  ParityTypeStr[][7] = { " None ", "  Odd ", " Even " };
@@ -55,6 +55,10 @@ uc8 OUT_PWM_Str[][14] = { "P1: PWM1_CH1 ", "P2: PWM1_CH2 ", "P3:          ", "P4
 uc8 OUT_SPI_Str[][14] = { "P1: SPI_MOSI ", "P2: SPI_MISO ", "P3: SPI_SCK  ", "P4: SPI_CS   ", };
 uc8 OUT_I2C_Str[][14] = { "P1: I2C_SDA  ", "P2: I2C_SCL  ", "P3:          ", "P4:          ", };
 uc8 OUT_UART_Str[][14] = { "P1: UART_TX  ", "P2:          ", "P3:          ", "P4:          ", };
+uc8 OUT_CAN_Str[][14] = { "P1: CAN_TX   ", "P2:          ", "P3:          ", "P4:          ", };
+uc8 OUT_DMX_Str[][14] = { "P1: DMX_TX   ", "P2:          ", "P3:          ", "P4:          ", };
+uc8 OUT_USB_Str[][14] = { "P1: USB_D+   ", "P2: USB_D-   ", "P3:          ", "P4:          ", };
+uc8 OUT_SWD_Str[][14] = { "P1: SWCLK    ", "P2: SWDIO    ", "P3:          ", "P4:          ", };
 //==============+======+======+======+======+======+======+======+======+======+
 //  µç³Ø×´Ì¬    | ±¨¾¯ | È«¿Õ | °ë¿Õ | °ëÂú | È«Âú | ³äµç | ³äÂú |             |
 //--------------+------+------+------+------+------+------+------+------+------+
@@ -213,17 +217,16 @@ uc8 gInSubIndexNumBackup[][IN_TYPE_NUM] = {
     { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-uc8 gOutSubMaxNum[][ITEM_NUM] = {
-//  { 7, 0, 0, 0 },
-    { 3, 0, 0, 0 },
+uc8 gOutSubMaxNum[][OUT_TYPE_NUM] = {
+    { 3, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-u8 gOutSubIndexNum[][ITEM_NUM] = {
-    { 0, 0, 0, 0 },
+u8 gOutSubIndexNum[][OUT_TYPE_NUM] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-uc8 gOutSubIndexNumBackup[][ITEM_NUM] = {
-    { 0, 0, 0, 0 },
+uc8 gOutSubIndexNumBackup[][OUT_TYPE_NUM] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 
@@ -276,10 +279,18 @@ u8 gOutSubParam[][SUB_NUM] = {
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gOutSubParamBackup[][SUB_NUM] = {
     { 0, 10, 5, 5, 0, 10, 5, 5 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -290,10 +301,18 @@ uc8 gOutSubParamMax[][SUB_NUM] = {
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
 uc8 gOutSubParamMin[][SUB_NUM] = {
     { 0, 6, 1, 1, 0, 6, 1, 1 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -324,7 +343,7 @@ uc16 gItemParamMax[] = {
     19, 275, 275, 0, 0,  0,  0,  0,  0,  0,
     7,  4,  4,  55, 30, 0,  0,  0,  0,  0,
     3,  3,  0,  0,  0,  0,  0,  0,  0,  0,
-    3,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+    7,  0,  0,  0,  0,  0,  0,  0,  0,  0,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     0,  0, 10, 10, 30, 60,  0,  0,  0,  0,
 };
@@ -2184,6 +2203,30 @@ void Show_PIO_Name(u16 x, u16 y, u8 Type)
         for(i = 0; i < PIO_NUM; i++)
         {
             Disp_Str6x8(x + 6, y + 4 + 14 * (PIO_NUM - 1 - i), GRAY, DAR, PRN, BOLD, (u8 *)&OUT_UART_Str[i]);
+        }
+        break;
+    case OUT_CAN:
+        for(i = 0; i < PIO_NUM; i++)
+        {
+            Disp_Str6x8(x + 6, y + 4 + 14 * (PIO_NUM - 1 - i), GRAY, DAR, PRN, BOLD, (u8 *)&OUT_CAN_Str[i]);
+        }
+        break;
+    case OUT_DMX:
+        for(i = 0; i < PIO_NUM; i++)
+        {
+            Disp_Str6x8(x + 6, y + 4 + 14 * (PIO_NUM - 1 - i), GRAY, DAR, PRN, BOLD, (u8 *)&OUT_DMX_Str[i]);
+        }
+        break;
+    case OUT_USB:
+        for(i = 0; i < PIO_NUM; i++)
+        {
+            Disp_Str6x8(x + 6, y + 4 + 14 * (PIO_NUM - 1 - i), GRAY, DAR, PRN, BOLD, (u8 *)&OUT_USB_Str[i]);
+        }
+        break;
+    case OUT_SWD:
+        for(i = 0; i < PIO_NUM; i++)
+        {
+            Disp_Str6x8(x + 6, y + 4 + 14 * (PIO_NUM - 1 - i), GRAY, DAR, PRN, BOLD, (u8 *)&OUT_SWD_Str[i]);
         }
         break;
     default:
